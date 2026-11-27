@@ -140,9 +140,26 @@ type HandlerOptions struct {
 
 // Handler serves s over streamable HTTP.
 func Handler(s *mcp.Server, opts HandlerOptions) http.Handler {
-	return mcp.NewStreamableHTTPHandler(func(*http.Request) *mcp.Server { return s },
-		&mcp.StreamableHTTPOptions{
-			MaxRequestBodyBytes:        maxRequestBody,
-			DisableLocalhostProtection: opts.HostCheckedByCaller,
-		})
+	server := func(*http.Request) *mcp.Server { return s }
+	legacyOptions := mcp.StreamableHTTPOptions{
+		MaxRequestBodyBytes:        maxRequestBody,
+		DisableLocalhostProtection: opts.HostCheckedByCaller,
+	}
+	legacy := mcp.NewStreamableHTTPHandler(server, &legacyOptions)
+	modernOptions := legacyOptions
+	modernOptions.Stateless = true
+	modern := mcp.NewStreamableHTTPHandler(server, &modernOptions)
+
+	// MCP 2026-07-28 uses stateless requests. Keep existing HTTP sessions
+	// and the legacy initialization handshake on the stateful handler.
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPost &&
+			r.Header.Get("Mcp-Protocol-Version") >= "2026-07-28" &&
+			r.Header.Get("Mcp-Session-Id") == "" &&
+			r.Header.Get("Mcp-Method") != "initialize" {
+			modern.ServeHTTP(w, r)
+			return
+		}
+		legacy.ServeHTTP(w, r)
+	})
 }
