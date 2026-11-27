@@ -36,6 +36,11 @@ func TestLoad(t *testing.T) {
 			want: Config{Addr: "127.0.0.1:8080", DatabaseURL: "sqlite://data/whatsapp.db", AuthToken: testToken, LogLevel: "info", ReadOnly: true},
 		},
 		{
+			name: "terminal QR disabled from env",
+			env:  map[string]string{"WHATSAPP_MCP_TOKEN": testToken, "WHATSAPP_MCP_NO_TERMINAL_QR": "true"},
+			want: Config{Addr: "127.0.0.1:8080", DatabaseURL: "sqlite://data/whatsapp.db", AuthToken: testToken, LogLevel: "info", NoTerminalQR: true},
+		},
+		{
 			name: "expire disappearing from env",
 			env:  map[string]string{"WHATSAPP_MCP_TOKEN": testToken, "WHATSAPP_MCP_EXPIRE_DISAPPEARING": "true"},
 			want: Config{Addr: "127.0.0.1:8080", DatabaseURL: "sqlite://data/whatsapp.db", AuthToken: testToken, LogLevel: "info", ExpireDisappearing: true},

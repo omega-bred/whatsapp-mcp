@@ -133,7 +133,7 @@ func (c *Client) watchPairing(qrChan <-chan whatsmeow.QRChannelItem) {
 		switch item.Event {
 		case whatsmeow.QRChannelEventCode:
 			c.setQR(item.Code)
-			c.log.Info("scan the QR code with WhatsApp > Linked devices (also served at GET /pair)",
+			c.log.Info("WhatsApp pairing code ready at authenticated GET /pair",
 				"expires_in", item.Timeout.Round(time.Second))
 			qrterminal.GenerateHalfBlock(item.Code, qrterminal.L, c.qrOut)
 		case whatsmeow.QRChannelSuccess.Event:

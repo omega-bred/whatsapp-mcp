@@ -35,6 +35,8 @@ type Config struct {
 	AuthToken string
 	// LogLevel is one of debug, info, warn, error.
 	LogLevel string
+	// NoTerminalQR keeps pairing codes out of terminal and container logs.
+	NoTerminalQR bool
 	// ReadOnly leaves out every tool that changes anything on WhatsApp.
 	ReadOnly bool
 	// ExpireDisappearing deletes archived messages from disappearing chats
@@ -65,6 +67,10 @@ type Config struct {
 // environment variables, which take precedence over defaults. The auth token
 // is read from the environment only, so it never shows up in a process list.
 func Load(args []string, getenv func(string) string) (Config, error) {
+	noTerminalQRDefault, err := envBool(getenv, "WHATSAPP_MCP_NO_TERMINAL_QR")
+	if err != nil {
+		return Config{}, err
+	}
 	readOnlyDefault, err := envBool(getenv, "WHATSAPP_MCP_READ_ONLY")
 	if err != nil {
 		return Config{}, err
@@ -89,6 +95,7 @@ func Load(args []string, getenv func(string) string) (Config, error) {
 	cfg := Config{AuthToken: getenv("WHATSAPP_MCP_TOKEN")}
 	var allow string
 	fs := flag.NewFlagSet("whatsapp-mcp", flag.ContinueOnError)
+	fs.BoolVar(&cfg.NoTerminalQR, "no-terminal-qr", noTerminalQRDefault, "keep the pairing QR out of terminal logs (env WHATSAPP_MCP_NO_TERMINAL_QR)")
 	fs.BoolVar(&cfg.ReadOnly, "read-only", readOnlyDefault, "hide all tools that send or change anything (env WHATSAPP_MCP_READ_ONLY)")
 	fs.BoolVar(&cfg.EnableGroupAdmin, "enable-group-admin", groupAdminDefault, "offer the tools that create, change and leave groups (env WHATSAPP_MCP_ENABLE_GROUP_ADMIN)")
 	fs.BoolVar(&cfg.AllowInviteLinks, "allow-invite-links", inviteLinksDefault, "let group_invite_link work while -allow-recipients is set; a link lets anyone join (env WHATSAPP_MCP_ALLOW_INVITE_LINKS)")

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -76,7 +77,11 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	client, err := wa.New(ctx, database.SQL, database.Dialect, st, log, os.Stderr)
+	var qrOutput io.Writer = os.Stderr
+	if cfg.NoTerminalQR {
+		qrOutput = io.Discard
+	}
+	client, err := wa.New(ctx, database.SQL, database.Dialect, st, log, qrOutput)
 	if err != nil {
 		return err
 	}

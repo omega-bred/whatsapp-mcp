@@ -40,6 +40,7 @@ session without a new QR code.
 | `-database-url` | `DATABASE_URL` | `sqlite://data/whatsapp.db` |
 | `-log-level` | `WHATSAPP_MCP_LOG_LEVEL` | `info`: `debug` adds whatsmeow's protocol logs, which hold everything WhatsApp sends, message contents and group invite links included, so don't use it where logs are shared |
 | `-read-only` | `WHATSAPP_MCP_READ_ONLY` | `false`: hide all tools that send anything |
+| `-no-terminal-qr` | `WHATSAPP_MCP_NO_TERMINAL_QR` | `false`: set to `true` for centralized logs and retrieve the pairing code from the authenticated `GET /pair` endpoint |
 | `-expire-disappearing` | `WHATSAPP_MCP_EXPIRE_DISAPPEARING` | `false`: keep messages from disappearing chats; `true` deletes them from the archive once their timer runs out, checked hourly, together with their read receipts and poll votes. Only messages archived with a timer qualify, so not ones archived before this option existed. A message kept in the chat ("Keep in chat") never expires, and stays kept if that is later undone |
 | `-enable-group-admin` | `WHATSAPP_MCP_ENABLE_GROUP_ADMIN` | `false`: `true` offers the tools that create, change and leave groups (see [Guardrails](#guardrails)); not allowed with `-read-only` |
 | `-allow-invite-links` | `WHATSAPP_MCP_ALLOW_INVITE_LINKS` | `false`: with `-allow-recipients` set, group invite links are refused, because anyone with a link can join; `true` allows them for allowlisted groups |
